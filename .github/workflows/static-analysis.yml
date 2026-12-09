@@ -1,0 +1,75 @@
+name: static-analysis
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+          touch summary.md details.md
+
+      - name: 1. black
+        run: ci/check.sh "1. black" black --check --diff .
+
+      - name: 2. flake8
+        run: ci/check.sh "2. flake8" flake8 src --extend-ignore=CCR001
+
+      - name: 3. flake8-cognitive-complexity
+        run: ci/check.sh "3. flake8-cognitive-complexity" flake8 src --select=CCR001 --max-cognitive-complexity=7
+
+      - name: 4. pyrefly
+        run: ci/check.sh "4. pyrefly" pyrefly check
+
+      - name: 5. vulture
+        run: ci/check.sh "5. vulture" vulture src vulture_whitelist.py
+
+      - name: 6. bandit
+        run: ci/check.sh "6. bandit" bandit -r src
+
+      - name: 7. pytest
+        run: ci/check.sh "7. pytest" python -m pytest -v
+
+      - name: 8. vulture tests
+        run: ci/check.sh "8. vulture tests" vulture tests vulture_whitelist.py
+
+      - name: 9. bandit tests
+        run: ci/check.sh "9. bandit tests" bandit -r tests -s B101,B105,B110,B311,B404,B603,B607
+
+      - name: Build report
+        if: always()
+        run: |
+          {
+            echo "# Отчет статического анализа"
+            echo
+            echo "Коммит: \`$GITHUB_SHA\`, запуск: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "| Шаг | Команда | Результат |"
+            echo "|---|---|---|"
+            cat summary.md
+            echo
+            cat details.md
+          } > static-analysis-report.md
+          cat static-analysis-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: static-analysis-report
+          path: static-analysis-report.md

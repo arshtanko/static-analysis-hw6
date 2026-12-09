@@ -1,0 +1,21 @@
+from unittest import mock
+
+from ru.hse.client.Client import Client
+from ru.hse.OperationResponse import OperationResponse
+
+Client
+
+OperationResponse.ACCOUNT_MANAGER_RESPONSE
+OperationResponse.NO_USER_INCORRECT_PASSWORD_RESPONSE
+OperationResponse.UNDEFINED_ERROR_RESPONSE
+OperationResponse.INCORRECT_SESSION_RESPONSE
+OperationResponse.SUCCEED_RESPONSE
+OperationResponse.NO_MONEY_RESPONSE
+OperationResponse.ENCODING_ERROR_RESPONSE
+OperationResponse.ALREADY_INITIATED_RESPONSE
+OperationResponse.NULL_ARGUMENT_EXCEPTION
+
+mock.Mock.return_value
+mock.Mock.side_effect
+
+_.server_for_tests

@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+server/accounts.*
+summary.md
+details.md
+static-analysis-report.md
